@@ -25,7 +25,7 @@ public interface  ProductRepository extends JpaRepository<Product, UUID> {
                 COALESCE(SUM(ABS(st.qty_change)), 0) AS "soldLast7Days",
                 GREATEST(
                     0,
-                    GREATEST(10, CAST(CEIL(COALESCE(SUM(ABS(st.qty_change)), 0) * 1.2) AS INTEGER)) - p.stock_qty
+                    GREATEST(p.min_stock, CAST(CEIL(COALESCE(SUM(ABS(st.qty_change)), 0) * 1.2) AS INTEGER)) - p.stock_qty
                 ) AS "recommendedOrderQty"
             FROM products p
             LEFT JOIN stock_movements st
