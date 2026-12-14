@@ -9,10 +9,10 @@ import lombok.Data;
 @Data
 public class RestockDto {
 
-    @NotBlank(message = "ID product wajib diisi")
+    @NotNull(message = "ID product wajib diisi")
     private UUID productId;
 
-    @NotBlank(message = "ID product unit wajib diisi")
+    @NotNull(message = "ID product unit wajib diisi")
     private UUID productUnitId;
 
     @Min(value = 1, message = "Jumlah barang minimal satu")
