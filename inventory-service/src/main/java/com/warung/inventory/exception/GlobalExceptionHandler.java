@@ -16,7 +16,7 @@ import jakarta.persistence.EntityNotFoundException;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    // 1. Data tidak ditemukan (404 Not Found)
+    // Data not found
     @ExceptionHandler(EntityNotFoundException.class)
     public ResponseEntity<ApiResponse<Void>> handleNotFound(EntityNotFoundException ex) {
         return ResponseEntity
@@ -24,7 +24,7 @@ public class GlobalExceptionHandler {
                 .body(ApiResponse.error(ex.getMessage()));
     }
 
-    // 2. Pelanggaran aturan bisnis: stok kurang, SKU duplikat, dll (400 Bad Request)
+    // Bad Request
     @ExceptionHandler({IllegalArgumentException.class, IllegalStateException.class})
     public ResponseEntity<ApiResponse<Void>> handleBusinessError(RuntimeException ex) {
         return ResponseEntity
@@ -32,7 +32,7 @@ public class GlobalExceptionHandler {
                 .body(ApiResponse.error(ex.getMessage()));
     }
 
-    // 3. Error validasi input @Valid pada Request DTO (400 Bad Request)
+    // Validate input error
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiResponse<Void>> handleValidationError(MethodArgumentNotValidException ex) {
         Map<String, String> fieldErrors = new HashMap<>();
@@ -44,7 +44,7 @@ public class GlobalExceptionHandler {
                 .body(ApiResponse.error("Validasi input gagal", fieldErrors));
     }
 
-    // 4. Fallback untuk error tak terduga (500 Internal Server Error)
+    // Default error
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleGeneralError(Exception ex) {
         return ResponseEntity
