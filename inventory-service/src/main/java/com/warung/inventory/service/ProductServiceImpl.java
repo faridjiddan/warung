@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,21 +27,17 @@ import com.warung.inventory.repository.ProductUnitRepository;
 import com.warung.inventory.repository.StockMovementRepository;
 
 import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
 
+@RequiredArgsConstructor
 @Service
 public class ProductServiceImpl implements ProductService {
 
-    @Autowired
-    private ProductRepository productRepository;
 
-    @Autowired
-    private ProductUnitRepository productUnitRepository;
-
-    @Autowired
-    private StockMovementRepository stockMovementRepository;
-
-    @Autowired
-    private ProductMapper productMapper;
+    private final ProductRepository productRepository;
+    private final ProductUnitRepository productUnitRepository;
+    private final StockMovementRepository stockMovementRepository;
+    private final ProductMapper productMapper;
 
     @Override
     @Transactional
