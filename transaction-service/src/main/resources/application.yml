@@ -1,15 +1,20 @@
 server:
   port: ${SERVER_PORT:8082}
+
 spring:
   application:
     name: transaction-service
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/db_transaction}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/warung-pos?currentSchema=db_transaction}
     username: ${SPRING_DATASOURCE_USERNAME:warung}
     password: ${SPRING_DATASOURCE_PASSWORD:secret}
   jpa:
     hibernate:
       ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        default_schema: ${SPRING_JPA_PROPERTIES_HIBERNATE_DEFAULT_SCHEMA:db_transaction}
   kafka:
     bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     producer:
@@ -17,6 +22,7 @@ spring:
       value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
       properties:
         spring.json.add.type.headers: false
+
 services:
   inventory:
     url: ${INVENTORY_SERVICE_URL:http://localhost:8081}

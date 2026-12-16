@@ -5,7 +5,7 @@ spring:
   application:
     name: inventory-service
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/db_inventory}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/warung-pos?currentSchema=db_inventory}
     username: ${SPRING_DATASOURCE_USERNAME:warung}
     password: ${SPRING_DATASOURCE_PASSWORD:secret}
   jpa:
@@ -13,6 +13,9 @@ spring:
       ddl-auto: update
     open-in-view: false
     show-sql: true
+    properties:
+      hibernate:
+        default_schema: ${SPRING_JPA_PROPERTIES_HIBERNATE_DEFAULT_SCHEMA:db_inventory}
   kafka:
     bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     consumer:
@@ -21,5 +24,6 @@ spring:
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
       properties:
+        spring.json.trusted.packages: "*"
         spring.json.use.type.headers: false
         spring.json.value.default.type: com.warung.inventory.event.TransactionCompletedEvent
