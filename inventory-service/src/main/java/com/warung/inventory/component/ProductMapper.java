@@ -19,7 +19,9 @@ public class ProductMapper {
                         u.getId(),
                         u.getUnitName(),
                         u.getConversionQty(),
-                        u.getSellPrice()
+                        u.getSellPrice(),
+                        u.getCreatedAt(),
+                        u.getUpdatedAt()
                 ))
                 .toList();
 
@@ -31,7 +33,9 @@ public class ProductMapper {
                 product.getStockQty(),
                 product.getMinStock(),
                 product.isActive(),
-                unitItems
+                unitItems,
+                product.getCreatedAt(),
+                product.getUpdatedAt()
         );
     }
 

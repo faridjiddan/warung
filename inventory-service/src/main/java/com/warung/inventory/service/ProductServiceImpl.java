@@ -1,6 +1,7 @@
 package com.warung.inventory.service;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -14,9 +15,11 @@ import com.warung.inventory.component.ProductMapper;
 import com.warung.inventory.dto.BatchValidationItemDto;
 import com.warung.inventory.dto.BatchValidationResultDto;
 import com.warung.inventory.dto.CreateProductDto;
+import com.warung.inventory.dto.CreateProductUnitDto;
 import com.warung.inventory.dto.ProductResponseDto;
 import com.warung.inventory.dto.RestockDto;
 import com.warung.inventory.dto.StockMovementResponseDto;
+import com.warung.inventory.dto.UpdateUnitPriceDto;
 import com.warung.inventory.entity.Product;
 import com.warung.inventory.entity.ProductUnit;
 import com.warung.inventory.entity.StockMovement;
@@ -100,6 +103,41 @@ public class ProductServiceImpl implements ProductService {
 
     @Transactional
     @Override
+    public ProductResponseDto addProductUnit(CreateProductUnitDto productUnitDto) {
+
+        // Validate CreateProductUnitDto
+        if (productUnitDto.getProductId() == null) {
+            throw new IllegalArgumentException("ID produk wajib diisi");
+        }
+
+        if (productUnitDto.getConversionQty() < 2) {
+            throw new IllegalArgumentException("Jumlah konversi satuan tambahan minimal 2");
+        }
+
+        // Get product
+        Product product = productRepository.findById(productUnitDto.getProductId())
+            .orElseThrow(() -> new IllegalArgumentException("Produk dengan ID " + productUnitDto.getProductId() + " tidak ditemukan"));
+
+        // Check product unit exists
+        String normalizedUnit = productUnitDto.getUnitName().trim();
+        if (productUnitRepository.existsByProductIdAndUnitNameIgnoreCase(productUnitDto.getProductId(), normalizedUnit)) {
+            throw new IllegalArgumentException("Satuan '" + normalizedUnit + "' sudah terdaftar pada produk ini");
+        }
+
+        // Save new product unit
+        ProductUnit newUnit = new ProductUnit();
+        newUnit.setProduct(product);
+        newUnit.setUnitName(normalizedUnit);
+        newUnit.setConversionQty(productUnitDto.getConversionQty());
+        newUnit.setSellPrice(productUnitDto.getSellPrice()); 
+        productUnitRepository.save(newUnit);
+
+        List<ProductUnit> productUnits = productUnitRepository.findByProductId(product.getId());
+        return productMapper.toProductResponse(product, productUnits);
+    }
+
+    @Transactional
+    @Override
     public ProductResponseDto restockProduct(RestockDto restockDto) {
         ProductUnit productUnit = productUnitRepository
                 .findByIdAndProductId(restockDto.getProductUnitId(), restockDto.getProductId())
@@ -125,6 +163,22 @@ public class ProductServiceImpl implements ProductService {
 
         List<ProductUnit> units = productUnitRepository.findByProductId(updatedProduct.getId());
         return productMapper.toProductResponse(updatedProduct, units);
+    }
+
+    @Transactional
+    @Override
+    public ProductResponseDto updateUnitPrice(UpdateUnitPriceDto updateUnitPriceDto) {
+        ProductUnit unit = productUnitRepository.findByIdAndProductId(updateUnitPriceDto.getProductUnitId(), updateUnitPriceDto.getProductId())
+            .orElseThrow(() -> new IllegalArgumentException(
+                "Satuan dengan ID " + updateUnitPriceDto.getProductUnitId() + " tidak ditemukan pada produk tersebut"));
+
+        unit.setSellPrice(updateUnitPriceDto.getSellPrice());
+        unit.setUpdatedAt(LocalDateTime.now());
+        productUnitRepository.save(unit);
+
+        Product product = unit.getProduct();
+        List<ProductUnit> productUnits = productUnitRepository.findByProductId(product.getId());
+        return productMapper.toProductResponse(product, productUnits);
     }
 
     @Transactional(readOnly = true)

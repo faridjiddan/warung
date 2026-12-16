@@ -13,4 +13,7 @@ public interface ProductUnitRepository extends JpaRepository<ProductUnit, UUID> 
     Optional<ProductUnit> findByIdAndProductId(UUID id, UUID productId);
 
     List<ProductUnit> findByProductId(UUID productId);
+
+    boolean existsByProductIdAndUnitNameIgnoreCase(UUID productId, String unitName);
+
 }

@@ -1,6 +1,7 @@
 package com.warung.inventory.dto;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
@@ -11,6 +12,8 @@ import lombok.Data;
 @Data
 public class CreateProductUnitDto {
 
+    private UUID productId;
+    
     @NotBlank(message = "Nama satuan wajib diisi")
     private String unitName;
 
