@@ -1,1 +1,2 @@
-CREATE DATABASE db_transaction;
+CREATE SCHEMA IF NOT EXISTS db_inventory;
+CREATE SCHEMA IF NOT EXISTS db_transaction;
