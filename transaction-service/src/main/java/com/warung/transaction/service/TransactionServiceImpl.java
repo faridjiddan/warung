@@ -87,7 +87,7 @@ public class TransactionServiceImpl implements TransactionService {
             transaction.addItem(item);
         }
 
-        Transaction savedTransaction = transactionRepository.save(transaction);
+        Transaction savedTransaction = transactionRepository.saveAndFlush(transaction);
 
         // Produce event when transaction success
         List<TransactionCompletedEvent.SoldItemEvent> soldItems = savedTransaction.getItems().stream()
