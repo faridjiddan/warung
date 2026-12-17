@@ -1,0 +1,506 @@
+{
+	"info": {
+		"_postman_id": "508e2586-686e-432f-9250-a63716507fee",
+		"name": "Warung POS",
+		"description": "Koleksi pengujian terisolasi dan end-to-end untuk inventory-service (8081), transaction-service (8082), dan Kafka event.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "47854222"
+	},
+	"item": [
+		{
+			"name": "1. Inventory Service",
+			"item": [
+				{
+					"name": "1.1 Create Product",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 201 Created', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"const json = pm.response.json();",
+									"if (json && json.data) {",
+									"    pm.collectionVariables.set('productId', json.data.id);",
+									"    const baseUnit = json.data.units.find(u => u.conversionQty === 1);",
+									"    const bulkUnit = json.data.units.find(u => u.conversionQty > 1);",
+									"    if (baseUnit) pm.collectionVariables.set('baseUnitId', baseUnit.id);",
+									"    if (bulkUnit) pm.collectionVariables.set('bulkUnitId', bulkUnit.id);",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "admin",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "admin123",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"skuCode\": \"ind-aymbwng-01\",\n  \"name\": \"Indomie Ayam Bawang\",\n  \"baseUnit\": \"Bungkus\",\n  \"stockQty\": 100,\n  \"minStock\": 20,\n  \"units\": [\n    {\n      \"unitName\": \"Bungkus\",\n      \"conversionQty\": 1,\n      \"sellPrice\": 3500\n    },\n    {\n      \"unitName\": \"Dus\",\n      \"conversionQty\": 40,\n      \"sellPrice\": 132000\n    }\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{inventoryUrl}}/api/products",
+							"host": [
+								"{{inventoryUrl}}"
+							],
+							"path": [
+								"api",
+								"products"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "1.2 Get All Products",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "kasir",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "kasir123",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{inventoryUrl}}/api/products",
+							"host": [
+								"{{inventoryUrl}}"
+							],
+							"path": [
+								"api",
+								"products"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "1.3 Restock Product",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "admin",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "admin123",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"productId\": \"{{productId}}\",\n  \"productUnitId\": \"{{bulkUnitId}}\",\n  \"qty\": 1,\n  \"referenceNo\": \"PO-INDMABW-001\"\n}"
+						},
+						"url": {
+							"raw": "{{inventoryUrl}}/api/products/restock",
+							"host": [
+								"{{inventoryUrl}}"
+							],
+							"path": [
+								"api",
+								"products",
+								"restock"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "1.4 Validate Batch",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "kasir",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "kasir123",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "[\n  {\n    \"productId\": \"{{productId}}\",\n    \"productUnitId\": \"{{bulkUnitId}}\",\n    \"qty\": 1\n  },\n  {\n    \"productId\": \"{{productId}}\",\n    \"productUnitId\": \"{{baseUnitId}}\",\n    \"qty\": 5\n  }\n]"
+						},
+						"url": {
+							"raw": "{{inventoryUrl}}/api/products/validate-batch",
+							"host": [
+								"{{inventoryUrl}}"
+							],
+							"path": [
+								"api",
+								"products",
+								"validate-batch"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "1.6 Get Stock Movements History",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "admin",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "admin123",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{inventoryUrl}}/api/products/{{productId}}/movements",
+							"host": [
+								"{{inventoryUrl}}"
+							],
+							"path": [
+								"api",
+								"products",
+								"{{productId}}",
+								"movements"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "1.7 Get Restock Recommendations",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "admin",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "admin123",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{inventoryUrl}}/api/products/restock-recommendations",
+							"host": [
+								"{{inventoryUrl}}"
+							],
+							"path": [
+								"api",
+								"products",
+								"restock-recommendations"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "1.8 Create Product Unit",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "admin123",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "admin",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"productId\":\"{{productId}}\",\n    \"unitName\": \"Ekonomis\",\n    \"conversionQty\": 5,\n    \"sellPrice\": 15000\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{inventoryUrl}}/api/products/units",
+							"host": [
+								"{{inventoryUrl}}"
+							],
+							"path": [
+								"api",
+								"products",
+								"units"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "1.9 Change Product Unit Price",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "admin123",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "admin",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"productId\": \"{{productId}}\",\n    \"productUnitId\": \"{{productUnitId}}\",\n    \"sellPrice\": 16000\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{inventoryUrl}}/api/products/units/price",
+							"host": [
+								"{{inventoryUrl}}"
+							],
+							"path": [
+								"api",
+								"products",
+								"units",
+								"price"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "2. Transaction Service",
+			"item": [
+				{
+					"name": "2.1 Checkout",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "kasir123",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "kasir",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"paymentMethod\": \"QRIS\",\n  \"paidAmount\": 1500000000,\n  \"items\": [\n    {\n      \"productId\": \"{{productId}}\",\n      \"productUnitId\": \"{{bulkUnitId}}\",\n      \"qty\": 1\n    }\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{transactionUrl}}/api/transactions",
+							"host": [
+								"{{transactionUrl}}"
+							],
+							"path": [
+								"api",
+								"transactions"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "2.2 Get All Transaction",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "kasir123",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "kasir",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{transactionUrl}}/api/transactions",
+							"host": [
+								"{{transactionUrl}}"
+							],
+							"path": [
+								"api",
+								"transactions"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "2.2 Get Transaction By Invoice",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "kasir123",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "kasir",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{transactionUrl}}/api/transactions/INV-20261215211322-B9C6",
+							"host": [
+								"{{transactionUrl}}"
+							],
+							"path": [
+								"api",
+								"transactions",
+								"INV-20261215211322-B9C6"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "inventoryUrl",
+			"value": "http://localhost:8081"
+		},
+		{
+			"key": "transactionUrl",
+			"value": "http://localhost:8082"
+		},
+		{
+			"key": "productId",
+			"value": ""
+		},
+		{
+			"key": "baseUnitId",
+			"value": ""
+		},
+		{
+			"key": "bulkUnitId",
+			"value": ""
+		},
+		{
+			"key": "invoiceNo",
+			"value": ""
+		}
+	]
+}
